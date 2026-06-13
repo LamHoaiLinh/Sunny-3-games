@@ -1,0 +1,25 @@
+{
+  "name": "Sunny Mini Games",
+  "short_name": "Sunny Games",
+  "description": "Bộ game giáo dục dễ thương cho bé Sunny.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffd6ec",
+  "theme_color": "#ffd6ec",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

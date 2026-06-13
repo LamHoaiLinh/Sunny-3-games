@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#ffd6ec" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Sunny Games" />
+  <meta name="application-name" content="Sunny Games" />
+  <meta name="description" content="Sunny Mini Games - bộ game giáo dục dễ thương cho bé Sunny." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+
+  <title>Sunny Games - GitHub Safe v3</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+    :root{
+      --pink:#ffd6ec;--pink2:#ffc2e2;--hot:#ff69b2;--yellow:#fff0a8;--blue:#d7f0ff;--purple:#eadcff;--mint:#dcffe9;--white:#fff;--text:#654376;
+      --shadow:0 12px 28px rgba(161,92,145,.18);--safe-top:max(14px, env(safe-area-inset-top));--safe-bottom:max(14px, env(safe-area-inset-bottom));
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+    html,body{margin:0;padding:0;width:100%;height:100%;font-family:'Fredoka',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden;color:var(--text);touch-action:none;background:linear-gradient(180deg,#ffe7f5 0%,#fff7fc 42%,#efffe9 100%);}
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 13% 17%,rgba(255,255,255,.8) 0 50px,transparent 51px),radial-gradient(circle at 86% 14%,rgba(255,255,255,.72) 0 42px,transparent 43px),radial-gradient(circle at 76% 72%,rgba(255,255,255,.6) 0 32px,transparent 33px),linear-gradient(180deg,transparent 0 70%,#cff6b8 70% 100%);}
+    .floaty{position:fixed;pointer-events:none;z-index:1;opacity:.25;font-size:28px;animation:floaty 10s linear infinite;}
+    .cloud1{left:5%;top:18%;}.cloud2{right:8%;top:24%;animation-delay:-5s;}.cloud3{left:14%;top:61%;animation-delay:-8s;}
+    #fxCanvas{position:fixed;inset:0;z-index:6;pointer-events:none;}
+    #app{position:relative;z-index:2;min-height:100dvh;max-width:760px;margin:0 auto;padding:calc(var(--safe-top) + 8px) 14px calc(var(--safe-bottom) + 14px);display:flex;flex-direction:column;gap:10px;}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+    .badge,.score-pill,.home-btn{background:rgba(255,255,255,.88);border:2px solid rgba(255,255,255,.96);box-shadow:var(--shadow);border-radius:999px;padding:10px 14px;font-size:clamp(15px,3.8vw,18px);font-weight:700;backdrop-filter:blur(8px);color:#7a55a0;}
+    .badge{color:#ff5aa5;display:flex;align-items:center;gap:7px;}.score-pill{min-width:108px;text-align:center;}.home-btn{border:none;cursor:pointer;min-width:58px;}
+    .screen{display:none;flex:1;min-height:0;flex-direction:column;gap:10px;}.screen.active{display:flex;}
+    .title-card{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.84));border-radius:26px;box-shadow:var(--shadow);padding:12px 16px;text-align:center;border:2px solid rgba(255,255,255,.96);}
+    .title-card h1{margin:0;font-size:clamp(25px,5.4vw,40px);line-height:1.05;color:#ff5ca8;letter-spacing:.2px;}.title-card p{margin:6px 0 0;font-size:clamp(15px,3.8vw,20px);color:#8b6ba8;}
+    .message{min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#fffdfd,#fff4fa);border-radius:22px;padding:9px 13px;font-size:clamp(17px,4vw,24px);font-weight:700;box-shadow:var(--shadow);border:2px solid rgba(255,255,255,.95);}
+    .menu-card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:8px;}.menu-logo{font-size:clamp(62px,17vw,112px);filter:drop-shadow(0 8px 0 rgba(255,255,255,.45));animation:happyFloat 2.2s ease-in-out infinite;}.menu-title{font-size:clamp(34px,8vw,52px);line-height:1.05;color:#ff5ca8;font-weight:800;text-shadow:0 4px 0 rgba(255,255,255,.65);}.menu-sub{font-size:clamp(17px,4.2vw,24px);font-weight:700;color:#76569a;max-width:520px;}
+    .game-choice{width:100%;max-width:580px;display:grid;grid-template-columns:1fr;gap:10px;}.choice-btn{border:none;border-radius:30px;background:linear-gradient(180deg,#fff,#fff3fa);box-shadow:var(--shadow);padding:14px;min-height:82px;display:flex;align-items:center;gap:13px;text-align:left;font-family:inherit;color:#76569a;font-weight:800;cursor:pointer;}.choice-btn:active{transform:scale(.985);}.choice-icon{font-size:48px;min-width:58px;text-align:center;}.choice-title{font-size:clamp(20px,4.8vw,27px);color:#ff5ca8;}.choice-desc{font-size:clamp(14px,3.5vw,17px);font-weight:600;color:#8b6ba8;margin-top:3px;}
+    .animal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;flex:1;align-content:center;min-height:0;}.animal-card{position:relative;width:100%;border:none;border-radius:28px;padding:12px 8px 10px;min-height:142px;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.84));box-shadow:var(--shadow);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;transition:transform .15s ease,filter .15s ease;overflow:hidden;}.animal-card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,210,235,.58),transparent 28%),radial-gradient(circle at 80% 20%,rgba(215,240,255,.58),transparent 26%),radial-gradient(circle at 50% 87%,rgba(255,241,168,.48),transparent 28%);pointer-events:none;}.animal-card:active{transform:scale(.975);}
+    .emoji{position:relative;z-index:1;line-height:1;display:flex;align-items:center;justify-content:center;width:88px;height:88px;}.emoji-img{width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 4px 0 rgba(255,255,255,.5));pointer-events:none;}.emoji-fallback{font-size:70px;pointer-events:none;}.label{position:relative;z-index:1;font-size:clamp(21px,4.7vw,29px);font-weight:700;color:#775090;}.hint-face{position:absolute;top:9px;right:10px;font-size:27px;opacity:0;transform:scale(.8);transition:.2s ease;z-index:2;}.animal-card.show-emoji .hint-face{opacity:1;transform:scale(1);}
+    .controls{display:flex;flex-direction:column;gap:9px;}.big-btn,.small-btn{border:none;border-radius:999px;box-shadow:var(--shadow);font-family:inherit;font-weight:700;cursor:pointer;transition:transform .15s ease,filter .15s ease;}.big-btn:active,.small-btn:active{transform:scale(.98);}.big-btn{min-height:70px;font-size:clamp(23px,5.2vw,31px);background:linear-gradient(180deg,#ff9ecd,#ff72b6);color:#fff;padding:13px 18px;}.small-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}.small-btn{min-height:54px;font-size:clamp(16px,4vw,21px);background:linear-gradient(180deg,#fff,#f7f0ff);color:#76569a;padding:10px 12px;}
+    .pulse{animation:pulse 1s infinite;}.correct{animation:happyDance .8s ease-in-out 2;box-shadow:0 0 0 6px rgba(255,229,111,.5),var(--shadow);}.wrong{animation:shake .45s ease;box-shadow:0 0 0 6px rgba(255,151,151,.35),var(--shadow);}.eat-happy{animation:eatHappy .9s ease-in-out 2;box-shadow:0 0 0 7px rgba(255,160,210,.45),var(--shadow);}
+    .food-zone{display:flex;align-items:center;justify-content:center;min-height:128px;background:linear-gradient(180deg,#fffdfd,#fff6e7);border:2px solid rgba(255,255,255,.96);border-radius:28px;box-shadow:var(--shadow);position:relative;overflow:hidden;}.food-zone::before{content:"🍽️";position:absolute;left:18px;top:12px;font-size:28px;opacity:.4;}.food-zone::after{content:"🌸";position:absolute;right:20px;bottom:12px;font-size:28px;opacity:.45;}
+    .token{width:112px;height:112px;border:none;border-radius:30px;background:linear-gradient(180deg,#fff,#fff1c8);box-shadow:0 12px 25px rgba(188,125,65,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-family:inherit;font-weight:800;color:#7a55a0;touch-action:none;cursor:grab;transition:transform .15s ease;}.token.selected{outline:6px solid rgba(255,118,184,.35);transform:scale(1.04);}.token.dragging{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) scale(1.08);opacity:.95;}.token-icon{font-size:58px;line-height:1;}.token-name{font-size:19px;}.drop-glow{box-shadow:0 0 0 8px rgba(255,218,83,.45),var(--shadow);transform:scale(1.02);}
+    .buggy-room{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(190px,1fr) auto;gap:8px;}.buggy-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}.stat{background:rgba(255,255,255,.88);box-shadow:var(--shadow);border:2px solid rgba(255,255,255,.95);border-radius:18px;padding:6px;}.stat-label{font-size:13px;font-weight:800;text-align:center;color:#7a55a0;}.bar{height:10px;background:#f0e6fa;border-radius:99px;overflow:hidden;margin-top:4px;}.fill{height:100%;background:linear-gradient(90deg,#ff8fc7,#ffd75e);border-radius:99px;width:70%;}
+    .buggy-stage{position:relative;background:linear-gradient(180deg,#fff8fd,#eaf9ff 48%,#d7ffd5 49%,#c8f0b5);border:2px solid rgba(255,255,255,.96);border-radius:28px;box-shadow:var(--shadow);overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:200px;}
+    .room-deco{position:absolute;font-size:28px;opacity:.65}.deco1{left:20px;top:18px}.deco2{right:20px;top:20px}.deco3{left:28px;bottom:24px}.deco4{right:28px;bottom:25px}
+    #buggyDrop{position:relative;width:min(330px,82vw);height:200px;display:flex;align-items:center;justify-content:center;}
+    .buggy{position:relative;width:250px;height:138px;animation:idleCar 2.3s ease-in-out infinite;filter:drop-shadow(0 10px 0 rgba(101,67,118,.09));}
+    .buggy-body{position:absolute;left:26px;top:58px;width:198px;height:72px;background:linear-gradient(180deg,#ff9ccd,#ff69b4);border:6px solid #6b477c;border-radius:44px 48px 34px 34px;box-shadow:inset 0 -10px 0 rgba(255,71,155,.18);}
+    .buggy-top{position:absolute;left:72px;top:22px;width:105px;height:62px;background:linear-gradient(180deg,#fff,#ffd6ec);border:6px solid #6b477c;border-radius:50px 50px 18px 18px;}
+    .buggy-window{position:absolute;left:94px;top:37px;width:62px;height:36px;background:linear-gradient(180deg,#d7f0ff,#fff);border:4px solid #6b477c;border-radius:18px;}
+    .buggy-eye{position:absolute;top:80px;width:13px;height:17px;background:#51345f;border-radius:50%;z-index:2}.eye-l{left:92px}.eye-r{left:150px}
+    .buggy-mouth{position:absolute;left:119px;top:105px;width:28px;height:14px;border-bottom:5px solid #51345f;border-radius:0 0 30px 30px;z-index:2}
+    .wheel{position:absolute;top:112px;width:50px;height:50px;background:#45304f;border:6px solid #fff;border-radius:50%;z-index:3;box-shadow:inset 0 0 0 7px #8fdcff}.wheel-l{left:55px}.wheel-r{right:50px}
+    .light{position:absolute;top:88px;width:18px;height:18px;background:#fff0a8;border:4px solid #6b477c;border-radius:50%;z-index:2}.light-l{left:29px}.light-r{right:20px}
+    .accessory{position:absolute;z-index:5;font-size:32px;filter:drop-shadow(0 3px 0 white)}.acc1{left:92px;top:0}.acc2{left:175px;top:44px}.acc3{left:38px;top:36px}.acc4{right:8px;top:12px}
+    .buggy.hungry .buggy-mouth{height:22px;border:5px solid #51345f;border-top:0;background:#fff;border-radius:0 0 28px 28px}.buggy.sleepy .buggy-eye{height:5px;top:88px;border-radius:5px}.buggy.sleepy::after{content:"Zzz";position:absolute;right:5px;top:0;font-size:34px;color:#7a55a0;font-weight:800;animation:floaty 1.6s ease-in-out infinite}.buggy.dirty .buggy-body::after{content:"";position:absolute;left:24px;top:12px;width:26px;height:16px;background:#9b7958;border-radius:50%;box-shadow:70px 20px 0 #9b7958,118px 4px 0 #9b7958}.buggy.sick .buggy-body{background:linear-gradient(180deg,#bff2df,#8de3c8)}.buggy.sick::after{content:"🤧";position:absolute;right:10px;top:24px;font-size:28px}.buggy.love::after{content:"💖";position:absolute;right:0;top:4px;font-size:34px;animation:pulse 1s infinite}.buggy.excited{animation:driveFast .45s ease-in-out infinite}.buggy.worried .buggy-mouth{border-bottom:none;border-top:5px solid #51345f;top:112px}.buggy.tired{filter:grayscale(.2) drop-shadow(0 10px 0 rgba(101,67,118,.09));opacity:.92}
+    .buggy-items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}.care-item{min-height:72px;border:none;border-radius:22px;background:linear-gradient(180deg,#fff,#fff3fa);box-shadow:var(--shadow);font-family:inherit;color:#76569a;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none;cursor:grab;}.care-item .token-icon{font-size:32px}.care-item .token-name{font-size:14px}.care-item.selected{outline:5px solid rgba(255,118,184,.35)}.care-item.dragging{position:fixed;z-index:60;pointer-events:none;width:92px;height:76px;transform:translate(-50%,-50%) scale(1.08);opacity:.95}
+    .level-card{background:rgba(255,255,255,.86);box-shadow:var(--shadow);border:2px solid white;border-radius:22px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;color:#76569a}.level-evo{font-size:20px;color:#ff5ca8}
+    .robot-friend{position:absolute;right:18px;bottom:58px;width:70px;height:82px;border-radius:38px;background:#70ccff;border:5px solid #5a4070;display:none;align-items:center;justify-content:center;font-size:34px;animation:happyFloat 1.5s infinite}.robot-friend.show{display:flex}
+    .credit-btn{position:fixed;right:12px;bottom:calc(var(--safe-bottom) + 3px);z-index:5;border:none;background:rgba(255,255,255,.78);border-radius:999px;font-family:inherit;font-weight:700;color:#8b6ba8;padding:6px 10px;box-shadow:0 6px 16px rgba(161,92,145,.12);font-size:12px;}.credits{position:fixed;inset:0;z-index:12;background:rgba(255,236,247,.92);display:none;align-items:center;justify-content:center;padding:20px;}.credits-card{max-width:640px;max-height:80dvh;overflow:auto;background:white;border-radius:26px;padding:18px;box-shadow:var(--shadow);color:#5e4472;}.credits-card h3{margin:0 0 10px;color:#ff5ca8;font-size:24px}.credits-card p,.credits-card li{font-size:15px;line-height:1.35}.credits-card a{color:#7550a0}.celebrate-badge{position:fixed;z-index:11;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(180deg,#fffdfd,#fff8c9);color:#ff5ca8;padding:18px 24px;border-radius:28px;box-shadow:0 18px 35px rgba(155,85,145,.25);font-size:clamp(23px,5vw,32px);font-weight:700;text-align:center;display:none;}
+    .hidden{display:none !important;}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}@keyframes happyFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}@keyframes happyDance{0%{transform:scale(1) rotate(0)}20%{transform:scale(1.1) rotate(-6deg)}40%{transform:scale(1.16) rotate(6deg)}60%{transform:scale(1.08) rotate(-4deg)}80%{transform:scale(1.14) rotate(4deg)}100%{transform:scale(1) rotate(0)}}@keyframes eatHappy{0%,100%{transform:scale(1)}25%{transform:scale(1.08) rotate(-3deg)}50%{transform:scale(1.12) rotate(3deg)}75%{transform:scale(1.06) rotate(-2deg)}}@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}@keyframes floaty{0%{transform:translateY(0)}50%{transform:translateY(-18px)}100%{transform:translateY(0)}}@keyframes idleCar{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes driveFast{0%,100%{transform:translateX(-3px) rotate(-1deg)}50%{transform:translateX(4px) rotate(1deg)}}
+    @media (min-width:768px){#app{padding-left:18px;padding-right:18px}.animal-card{min-height:190px}.emoji{width:100px;height:100px}.emoji-img{width:88px;height:88px}.food-zone{min-height:150px}.token{width:132px;height:132px}.token-icon{font-size:72px}.buggy-items{grid-template-columns:repeat(4,1fr)}.care-item{min-height:82px}.buggy-stage{min-height:270px}.buggy{transform:scale(1.12)}}
+  
+    /* PATCH: Game 3 - phóng to trạng thái và vật phẩm cho iPhone */
+    #buggyScreen .buggy-stats{gap:9px}
+    #buggyScreen .stat{border-radius:22px;padding:10px 8px}
+    #buggyScreen .stat-label{font-size:clamp(16px,4.1vw,22px)}
+    #buggyScreen .bar{height:18px;margin-top:8px}
+    #buggyScreen .buggy-items{gap:10px}
+    #buggyScreen .care-item{min-height:98px;border-radius:26px}
+    #buggyScreen .care-item .token-icon{font-size:clamp(44px,10vw,66px)}
+    #buggyScreen .care-item .token-name{font-size:clamp(16px,3.8vw,21px)}
+    #buggyScreen .level-card{font-size:clamp(17px,4vw,22px);padding:11px 13px}
+    #buggyScreen .level-evo{font-size:clamp(18px,4vw,24px)}
+    @media (min-width:768px){
+      #buggyScreen .care-item{min-height:112px}
+      #buggyScreen .care-item .token-icon{font-size:72px}
+      #buggyScreen .bar{height:22px}
+    }
+
+  
+    .next-round-btn{
+      min-height:64px;
+      font-size:clamp(22px,5vw,29px);
+      background:linear-gradient(180deg,#b8ffd0,#71e99b);
+      color:#5a4070;
+      border:none;
+      border-radius:999px;
+      box-shadow:var(--shadow);
+      font-family:inherit;
+      font-weight:900;
+      cursor:pointer;
+      padding:12px 18px;
+    }
+    .next-round-btn:active{transform:scale(.98)}
+
+  </style>
+</head>
+<body>
+  <div class="floaty cloud1">☁️</div><div class="floaty cloud2">🌈</div><div class="floaty cloud3">🫧</div>
+  <canvas id="fxCanvas"></canvas>
+  <div id="app">
+    <div class="topbar"><div class="badge">🌸 Sunny</div><button id="homeBtn" class="home-btn hidden">🏠</button><div id="scorePill" class="score-pill hidden">⭐ <span id="score">0</span></div></div>
+    <section id="menuScreen" class="screen active">
+      <div class="menu-card">
+        <div class="menu-logo">🚗💖</div><div class="menu-title">Sunny Mini Games</div><div class="menu-sub">Chọn một trò chơi dễ thương để học cùng Bố nhé!</div>
+        <div class="game-choice">
+          <button class="choice-btn" data-game="sound" onclick="safeOpenGame('sound')"><div class="choice-icon">🔊</div><div><div class="choice-title">Tìm Con Vật Kêu Đúng</div><div class="choice-desc">Nghe tiếng thật rồi chọn đúng con vật.</div></div></button>
+          <button class="choice-btn" data-game="food" onclick="safeOpenGame('food')"><div class="choice-icon">🍽️</div><div><div class="choice-title">Ai Ăn Món Này?</div><div class="choice-desc">Kéo món ăn cho đúng bạn thú.</div></div></button>
+          <button class="choice-btn" data-game="buggy" onclick="safeOpenGame('buggy')"><div class="choice-icon">🚗</div><div><div class="choice-title">Chăm Sóc Thú Cưng</div><div class="choice-desc">Chăm bé Buggy lớn lên 10 cấp.</div></div></button>
+        </div>
+      </div>
+    </section>
+    <section id="soundScreen" class="screen">
+      <div class="title-card"><h1>Tìm Con Vật Kêu Đúng</h1><p>Nghe tiếng thật rồi chạm đúng con vật nhé!</p></div><div id="soundMessage" class="message">Bấm “Nghe âm thanh” nhé 🔊</div><div id="soundAnimalGrid" class="animal-grid"></div><div class="controls"><button id="soundBtn" class="big-btn pulse">🔊 Nghe âm thanh</button><div class="small-row"><button id="soundReplayBtn" class="small-btn">🔁 Chơi lại</button><button id="musicBtn1" class="small-btn">🎵 Nhạc: Bật</button></div></div>
+    </section>
+    <section id="foodScreen" class="screen">
+      <div class="title-card"><h1>Ai Ăn Món Này?</h1><p>Kéo món ăn vào đúng bạn thú nhé!</p></div><div id="foodMessage" class="message">Sunny kéo món ăn cho đúng con vật nha 🍽️</div><div class="food-zone"><button id="foodToken" class="token" aria-label="Món ăn"><div id="foodIcon" class="token-icon">🍌</div><div id="foodName" class="token-name">Chuối</div></button></div><div id="foodAnimalGrid" class="animal-grid"></div><div class="controls"><button id="foodNextBtn" class="next-round-btn hidden">➡️ Màn tiếp</button><div class="small-row"><button id="foodHintBtn" class="small-btn">🔊 Nghe lại</button><button id="foodReplayBtn" class="small-btn">🔁 Chơi lại</button></div><button id="musicBtn2" class="big-btn">🎵 Nhạc: Bật</button></div>
+    </section>
+    <section id="buggyScreen" class="screen">
+      <div class="title-card"><h1>Chăm Sóc Thú Cưng</h1><p>Sunny chăm bé Buggy lớn lên nhé!</p></div>
+      <div class="buggy-room">
+        <div class="level-card"><div>🚗 Buggy cấp <span id="buggyLevel">1</span>/10</div><div class="level-evo" id="buggyEvo">🎀 Nơ hồng</div></div>
+        <div class="buggy-stats">
+          <div class="stat"><div class="stat-label">🍎 Ăn</div><div class="bar"><div id="statHunger" class="fill"></div></div></div>
+          <div class="stat"><div class="stat-label">🧼 Sạch</div><div class="bar"><div id="statClean" class="fill"></div></div></div>
+          <div class="stat"><div class="stat-label">💖 Vui</div><div class="bar"><div id="statHappy" class="fill"></div></div></div>
+          <div class="stat"><div class="stat-label">⚡ Pin</div><div class="bar"><div id="statEnergy" class="fill"></div></div></div>
+        </div>
+        <div id="buggyMessage" class="message">Buggy đang chờ Sunny chăm sóc 💖</div>
+        <div class="buggy-stage" id="buggyStage">
+          <div class="room-deco deco1">🛏️</div><div class="room-deco deco2">🧸</div><div class="room-deco deco3">🌼</div><div class="room-deco deco4">🍄</div>
+          <div id="robotFriend" class="robot-friend">🤖</div>
+          <div id="buggyDrop">
+            <div id="buggyCar" class="buggy">
+              <div id="acc1" class="accessory acc1">🎀</div><div id="acc2" class="accessory acc2"></div><div id="acc3" class="accessory acc3"></div><div id="acc4" class="accessory acc4"></div>
+              <div class="buggy-top"></div><div class="buggy-window"></div><div class="buggy-body"></div><div class="buggy-eye eye-l"></div><div class="buggy-eye eye-r"></div><div class="buggy-mouth"></div><div class="light light-l"></div><div class="light light-r"></div><div class="wheel wheel-l"></div><div class="wheel wheel-r"></div>
+            </div>
+          </div>
+        </div>
+        <div id="buggyItems" class="buggy-items"></div>
+      </div>
+      <div class="controls"><div class="small-row"><button id="buggyHintBtn" class="small-btn">🔊 Buggy muốn gì?</button><button id="buggyReplayBtn" class="small-btn">🔁 Chơi lại</button></div><button id="musicBtn3" class="big-btn">🎵 Nhạc: Bật</button></div>
+    </section>
+  </div>
+  <button id="creditBtn" class="credit-btn">Nguồn âm thanh</button>
+  <div id="celebrateBadge" class="celebrate-badge">🎉 Sunny giỏi quá! 🎉</div>
+  <div id="creditsModal" class="credits"><div class="credits-card"><h3>Nguồn âm thanh</h3><p>Game 1 dùng âm thanh thật từ Wikimedia Commons. Game 2 và Game 3 dùng hiệu ứng âm thanh tạo bằng WebAudio để file gọn, không cần thêm thư mục âm thanh.</p><ul id="creditsList"></ul><button id="closeCredits" class="small-btn" style="width:100%;margin-top:12px;">Đóng</button></div></div>
+<script>
+const SOUND_ANIMALS = [
+  {
+    "id": "cow",
+    "name": "Bò",
+    "icon": "🐮",
+    "file": "Single_Cow_Moo.ogg",
+    "sourceTitle": "Single Cow Moo.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a5/Single_Cow_Moo.ogg/Single_Cow_Moo.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Single_Cow_Moo.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Single_Cow_Moo.ogg"
+  },
+  {
+    "id": "duck",
+    "name": "Vịt",
+    "icon": "🦆",
+    "file": "Anas_platyrhynchos_-_Mallard_-_XC62258.ogg",
+    "sourceTitle": "Mallard call - XC62258.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/fa/Anas_platyrhynchos_-_Mallard_-_XC62258.ogg/Anas_platyrhynchos_-_Mallard_-_XC62258.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Anas_platyrhynchos_-_Mallard_-_XC62258.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_-_Mallard_-_XC62258.ogg"
+  },
+  {
+    "id": "cat",
+    "name": "Mèo",
+    "icon": "🐱",
+    "file": "Meow.ogg",
+    "sourceTitle": "Meow.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/62/Meow.ogg/Meow.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Meow.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Meow.ogg"
+  },
+  {
+    "id": "dog",
+    "name": "Chó",
+    "icon": "🐶",
+    "file": "Barking_of_a_dog.ogg",
+    "sourceTitle": "Barking of a dog.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a2/Barking_of_a_dog.ogg/Barking_of_a_dog.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Barking_of_a_dog.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg"
+  },
+  {
+    "id": "rooster",
+    "name": "Gà trống",
+    "icon": "🐓",
+    "file": "Rooster_crowing.ogg",
+    "sourceTitle": "Rooster crowing.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c5/Rooster_crowing.ogg/Rooster_crowing.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Rooster_crowing.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Rooster_crowing.ogg"
+  },
+  {
+    "id": "hen",
+    "name": "Gà mái",
+    "icon": "🐔",
+    "file": "Chickens_demanding_food.ogg",
+    "sourceTitle": "Chickens demanding food.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d6/Chickens_demanding_food.ogg/Chickens_demanding_food.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Chickens_demanding_food.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Chickens_demanding_food.ogg"
+  },
+  {
+    "id": "sheep",
+    "name": "Cừu",
+    "icon": "🐑",
+    "file": "Sheep_bleating.ogg",
+    "sourceTitle": "Sheep bleating.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/13/Sheep_bleating.ogg/Sheep_bleating.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Sheep_bleating.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg"
+  },
+  {
+    "id": "horse",
+    "name": "Ngựa",
+    "icon": "🐴",
+    "file": "Wiehern.ogg",
+    "sourceTitle": "Wiehern.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/db/Wiehern.ogg/Wiehern.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Wiehern.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Wiehern.ogg"
+  },
+  {
+    "id": "pig",
+    "name": "Heo",
+    "icon": "🐷",
+    "file": "Mudchute_pig_2.ogg",
+    "sourceTitle": "Mudchute pig 2.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4a/Mudchute_pig_2.ogg/Mudchute_pig_2.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Mudchute_pig_2.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Mudchute_pig_2.ogg"
+  },
+  {
+    "id": "lion",
+    "name": "Sư tử",
+    "icon": "🦁",
+    "file": "Lion_raring-sound1TamilNadu178.ogg",
+    "sourceTitle": "Lion raring-sound1TamilNadu178.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7d/Lion_raring-sound1TamilNadu178.ogg/Lion_raring-sound1TamilNadu178.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Lion_raring-sound1TamilNadu178.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg"
+  },
+  {
+    "id": "elephant",
+    "name": "Voi",
+    "icon": "🐘",
+    "file": "Elephant_voice_-_trumpeting.ogg",
+    "sourceTitle": "Elephant voice - trumpeting.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/40/Elephant_voice_-_trumpeting.ogg/Elephant_voice_-_trumpeting.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Elephant_voice_-_trumpeting.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg"
+  },
+  {
+    "id": "monkey",
+    "name": "Khỉ",
+    "icon": "🐵",
+    "file": "Howler_monkey.ogg",
+    "sourceTitle": "Howler monkey.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b8/Howler_monkey.ogg/Howler_monkey.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Howler_monkey.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Howler_monkey.ogg"
+  },
+  {
+    "id": "frog",
+    "name": "Ếch",
+    "icon": "🐸",
+    "file": "Single_Frog_Croak.oga",
+    "sourceTitle": "Single Frog Croak.oga",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9f/Single_Frog_Croak.oga/Single_Frog_Croak.oga.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Single_Frog_Croak.oga"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Single_Frog_Croak.oga"
+  },
+  {
+    "id": "bird",
+    "name": "Chim",
+    "icon": "🐦",
+    "file": "Bird_call_with_so-called_separated_chirps.ogg",
+    "sourceTitle": "Bird call with separated chirps.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e5/Bird_call_with_so-called_separated_chirps.ogg/Bird_call_with_so-called_separated_chirps.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Bird_call_with_so-called_separated_chirps.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Bird_call_with_so-called_separated_chirps.ogg"
+  },
+  {
+    "id": "goat",
+    "name": "Dê",
+    "icon": "🐐",
+    "file": "Herd_of_goats_bleating.ogg",
+    "sourceTitle": "Herd of goats bleating.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bc/Herd_of_goats_bleating.ogg/Herd_of_goats_bleating.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Herd_of_goats_bleating.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Herd_of_goats_bleating.ogg"
+  },
+  {
+    "id": "donkey",
+    "name": "Lừa",
+    "icon": "🫏",
+    "file": "157763_felix-blume_a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav",
+    "sourceTitle": "A donkey is braying in his enclosure",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/25/157763_felix-blume_a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav/157763_felix-blume_a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/157763_felix-blume_a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:157763_felix-blume_a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav"
+  },
+  {
+    "id": "mouse",
+    "name": "Chuột",
+    "icon": "🐭",
+    "file": "Mouse_squeak.ogg",
+    "sourceTitle": "Mouse squeak.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/65/Mouse_squeak.ogg/Mouse_squeak.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Mouse_squeak.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Mouse_squeak.ogg"
+  },
+  {
+    "id": "dolphin",
+    "name": "Cá heo",
+    "icon": "🐬",
+    "file": "Common_dolphin_clicks.ogg",
+    "sourceTitle": "Common dolphin clicks.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f0/Common_dolphin_clicks.ogg/Common_dolphin_clicks.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Common_dolphin_clicks.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Common_dolphin_clicks.ogg"
+  },
+  {
+    "id": "bee",
+    "name": "Ong",
+    "icon": "🐝",
+    "file": "Bumblebee_flying_around_a_flower.ogg",
+    "sourceTitle": "Bumblebee flying around a flower.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2f/Bumblebee_flying_around_a_flower.ogg/Bumblebee_flying_around_a_flower.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Bumblebee_flying_around_a_flower.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Bumblebee_flying_around_a_flower.ogg"
+  },
+  {
+    "id": "cicada",
+    "name": "Ve sầu",
+    "icon": "🦗",
+    "file": "Cicada_song.ogg",
+    "sourceTitle": "Cicada song.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7c/Cicada_song.ogg/Cicada_song.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Cicada_song.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Cicada_song.ogg"
+  },
+  {
+    "id": "cricket",
+    "name": "Dế",
+    "icon": "🦗",
+    "file": "Cricket_chirping.ogg",
+    "sourceTitle": "Cricket chirping.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e0/Cricket_chirping.ogg/Cricket_chirping.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Cricket_chirping.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Cricket_chirping.ogg"
+  },
+  {
+    "id": "owl",
+    "name": "Cú mèo",
+    "icon": "🦉",
+    "file": "Owl_hoot.ogg",
+    "sourceTitle": "Owl hoot.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f8/Owl_hoot.ogg/Owl_hoot.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Owl_hoot.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Owl_hoot.ogg"
+  },
+  {
+    "id": "crow",
+    "name": "Quạ",
+    "icon": "🐦‍⬛",
+    "file": "Crow_cawing.ogg",
+    "sourceTitle": "Crow cawing.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e7/Crow_cawing.ogg/Crow_cawing.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Crow_cawing.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Crow_cawing.ogg"
+  },
+  {
+    "id": "goose",
+    "name": "Ngỗng",
+    "icon": "🪿",
+    "file": "Goose_honking.ogg",
+    "sourceTitle": "Goose honking.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ec/Goose_honking.ogg/Goose_honking.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Goose_honking.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Goose_honking.ogg"
+  },
+  {
+    "id": "turkey",
+    "name": "Gà tây",
+    "icon": "🦃",
+    "file": "Turkey_gobble.ogg",
+    "sourceTitle": "Turkey gobble.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d8/Turkey_gobble.ogg/Turkey_gobble.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Turkey_gobble.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Turkey_gobble.ogg"
+  },
+  {
+    "id": "pigeon",
+    "name": "Bồ câu",
+    "icon": "🕊️",
+    "file": "Pigeon_coo.ogg",
+    "sourceTitle": "Pigeon coo.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ac/Pigeon_coo.ogg/Pigeon_coo.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Pigeon_coo.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Pigeon_coo.ogg"
+  },
+  {
+    "id": "wolf",
+    "name": "Sói",
+    "icon": "🐺",
+    "file": "Wolf_howl.ogg",
+    "sourceTitle": "Wolf howl.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/04/Wolf_howl.ogg/Wolf_howl.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Wolf_howl.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Wolf_howl.ogg"
+  },
+  {
+    "id": "seal",
+    "name": "Hải cẩu",
+    "icon": "🦭",
+    "file": "Harbor_seal.ogg",
+    "sourceTitle": "Harbor seal.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/06/Harbor_seal.ogg/Harbor_seal.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Harbor_seal.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Harbor_seal.ogg"
+  },
+  {
+    "id": "seagull",
+    "name": "Mòng biển",
+    "icon": "🐦",
+    "file": "Seagull_call.ogg",
+    "sourceTitle": "Seagull call.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a2/Seagull_call.ogg/Seagull_call.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Seagull_call.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Seagull_call.ogg"
+  },
+  {
+    "id": "parrot",
+    "name": "Vẹt",
+    "icon": "🦜",
+    "file": "Parrot_talking.ogg",
+    "sourceTitle": "Parrot talking.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/62/Parrot_talking.ogg/Parrot_talking.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Parrot_talking.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Parrot_talking.ogg"
+  },
+  {
+    "id": "peacock",
+    "name": "Công",
+    "icon": "🦚",
+    "file": "Peacock_call.ogg",
+    "sourceTitle": "Peacock call.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/31/Peacock_call.ogg/Peacock_call.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Peacock_call.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Peacock_call.ogg"
+  },
+  {
+    "id": "cuckoo",
+    "name": "Cu cu",
+    "icon": "🐦",
+    "file": "Common_cuckoo_call.ogg",
+    "sourceTitle": "Common cuckoo call.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2c/Common_cuckoo_call.ogg/Common_cuckoo_call.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Common_cuckoo_call.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Common_cuckoo_call.ogg"
+  },
+  {
+    "id": "camel",
+    "name": "Lạc đà",
+    "icon": "🐪",
+    "file": "Camel_grunting.ogg",
+    "sourceTitle": "Camel grunting.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7a/Camel_grunting.ogg/Camel_grunting.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Camel_grunting.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Camel_grunting.ogg"
+  },
+  {
+    "id": "snake",
+    "name": "Rắn",
+    "icon": "🐍",
+    "file": "Snake_hiss.ogg",
+    "sourceTitle": "Snake hiss.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/09/Snake_hiss.ogg/Snake_hiss.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Snake_hiss.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Snake_hiss.ogg"
+  },
+  {
+    "id": "swan",
+    "name": "Thiên nga",
+    "icon": "🦢",
+    "file": "Swan_call.ogg",
+    "sourceTitle": "Swan call.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/29/Swan_call.ogg/Swan_call.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Swan_call.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Swan_call.ogg"
+  },
+  {
+    "id": "sparrow",
+    "name": "Chim sẻ",
+    "icon": "🐦",
+    "file": "Sparrow_chirping.ogg",
+    "sourceTitle": "Sparrow chirping.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3f/Sparrow_chirping.ogg/Sparrow_chirping.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Sparrow_chirping.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Sparrow_chirping.ogg"
+  },
+  {
+    "id": "bee2",
+    "name": "Ong mật",
+    "icon": "🐝",
+    "file": "Honeybee_buzzing.ogg",
+    "sourceTitle": "Honeybee buzzing.ogg",
+    "sources": [
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/85/Honeybee_buzzing.ogg/Honeybee_buzzing.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Honeybee_buzzing.ogg"
+    ],
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Honeybee_buzzing.ogg"
+  }
+];
+const FOOD_PAIRS = [
+  {
+    "id": "monkey",
+    "animalName": "Khỉ",
+    "animalIcon": "🐵",
+    "foodName": "Chuối",
+    "foodIcon": "🍌",
+    "foodKey": "banana"
+  },
+  {
+    "id": "rabbit",
+    "animalName": "Thỏ",
+    "animalIcon": "🐰",
+    "foodName": "Cà rốt",
+    "foodIcon": "🥕",
+    "foodKey": "carrot"
+  },
+  {
+    "id": "cat",
+    "animalName": "Mèo",
+    "animalIcon": "🐱",
+    "foodName": "Cá",
+    "foodIcon": "🐟",
+    "foodKey": "fish"
+  },
+  {
+    "id": "dog",
+    "animalName": "Chó",
+    "animalIcon": "🐶",
+    "foodName": "Xương",
+    "foodIcon": "🦴",
+    "foodKey": "bone"
+  },
+  {
+    "id": "bear",
+    "animalName": "Gấu",
+    "animalIcon": "🐻",
+    "foodName": "Mật ong",
+    "foodIcon": "🍯",
+    "foodKey": "honey"
+  },
+  {
+    "id": "elephant",
+    "animalName": "Voi",
+    "animalIcon": "🐘",
+    "foodName": "Lá cây",
+    "foodIcon": "🍃",
+    "foodKey": "leaf"
+  },
+  {
+    "id": "mouse",
+    "animalName": "Chuột",
+    "animalIcon": "🐭",
+    "foodName": "Phô mai",
+    "foodIcon": "🧀",
+    "foodKey": "cheese"
+  },
+  {
+    "id": "pig",
+    "animalName": "Heo",
+    "animalIcon": "🐷",
+    "foodName": "Bắp",
+    "foodIcon": "🌽",
+    "foodKey": "corn"
+  },
+  {
+    "id": "hen",
+    "animalName": "Gà",
+    "animalIcon": "🐔",
+    "foodName": "Hạt",
+    "foodIcon": "🌾",
+    "foodKey": "seed"
+  },
+  {
+    "id": "duck",
+    "animalName": "Vịt",
+    "animalIcon": "🦆",
+    "foodName": "Bánh mì",
+    "foodIcon": "🍞",
+    "foodKey": "bread"
+  },
+  {
+    "id": "squirrel",
+    "animalName": "Sóc",
+    "animalIcon": "🐿️",
+    "foodName": "Hạt dẻ",
+    "foodIcon": "🌰",
+    "foodKey": "nut"
+  },
+  {
+    "id": "sheep",
+    "animalName": "Cừu",
+    "animalIcon": "🐑",
+    "foodName": "Cỏ",
+    "foodIcon": "🌱",
+    "foodKey": "grass"
+  },
+  {
+    "id": "cow",
+    "animalName": "Bò",
+    "animalIcon": "🐮",
+    "foodName": "Cỏ khô",
+    "foodIcon": "🌿",
+    "foodKey": "hay"
+  },
+  {
+    "id": "bee",
+    "animalName": "Ong",
+    "animalIcon": "🐝",
+    "foodName": "Hoa",
+    "foodIcon": "🌸",
+    "foodKey": "flower"
+  },
+  {
+    "id": "bird",
+    "animalName": "Chim",
+    "animalIcon": "🐦",
+    "foodName": "Sâu",
+    "foodIcon": "🪱",
+    "foodKey": "worm"
+  },
+  {
+    "id": "frog",
+    "animalName": "Ếch",
+    "animalIcon": "🐸",
+    "foodName": "Ruồi",
+    "foodIcon": "🪰",
+    "foodKey": "fly"
+  },
+  {
+    "id": "dolphin",
+    "animalName": "Cá heo",
+    "animalIcon": "🐬",
+    "foodName": "Cá nhỏ",
+    "foodIcon": "🐠",
+    "foodKey": "smallfish"
+  },
+  {
+    "id": "panda",
+    "animalName": "Gấu trúc",
+    "animalIcon": "🐼",
+    "foodName": "Tre",
+    "foodIcon": "🎋",
+    "foodKey": "bamboo"
+  }
+];
+const BUGGY_NEEDS = [
+  {
+    "id": "hungry",
+    "level": 1,
+    "text": "Buggy đói bụng rồi!",
+    "face": "hungry",
+    "stat": "hunger",
+    "good": [
+      "apple",
+      "banana",
+      "candy",
+      "fish",
+      "meat",
+      "honey"
+    ],
+    "badHint": "Buggy cần ăn món ngon."
+  },
+  {
+    "id": "thirsty",
+    "level": 1,
+    "text": "Buggy khát nước quá!",
+    "face": "thirsty",
+    "stat": "energy",
+    "good": [
+      "milk",
+      "water",
+      "juice"
+    ],
+    "badHint": "Buggy cần uống nước."
+  },
+  {
+    "id": "dirty",
+    "level": 1,
+    "text": "Buggy bị bẩn rồi!",
+    "face": "dirty",
+    "stat": "clean",
+    "good": [
+      "bath",
+      "soap",
+      "sponge"
+    ],
+    "badHint": "Buggy cần được tắm sạch."
+  },
+  {
+    "id": "sleepy",
+    "level": 2,
+    "text": "Buggy buồn ngủ rồi...",
+    "face": "sleepy",
+    "stat": "energy",
+    "good": [
+      "sleep",
+      "story",
+      "lullaby",
+      "pillow"
+    ],
+    "badHint": "Buggy cần nghỉ ngơi."
+  },
+  {
+    "id": "bored",
+    "level": 2,
+    "text": "Buggy muốn chơi!",
+    "face": "bored",
+    "stat": "happy",
+    "good": [
+      "soccer",
+      "tennis",
+      "dance",
+      "kite",
+      "firework"
+    ],
+    "badHint": "Buggy muốn chơi vui."
+  },
+  {
+    "id": "cuddle",
+    "level": 3,
+    "text": "Buggy muốn được ôm và vuốt ve!",
+    "face": "love",
+    "stat": "happy",
+    "good": [
+      "hug",
+      "pet",
+      "flower"
+    ],
+    "badHint": "Buggy cần được yêu thương."
+  },
+  {
+    "id": "sick",
+    "level": 4,
+    "text": "Buggy hơi ốm rồi!",
+    "face": "sick",
+    "stat": "energy",
+    "good": [
+      "medicine",
+      "soup",
+      "blanket"
+    ],
+    "badHint": "Buggy cần chăm sóc sức khỏe."
+  },
+  {
+    "id": "wheel_dirty",
+    "level": 5,
+    "text": "Bánh xe Buggy bị dơ!",
+    "face": "dirty",
+    "stat": "clean",
+    "good": [
+      "wheelwash",
+      "sponge",
+      "soap"
+    ],
+    "badHint": "Cần lau bánh xe cho sạch."
+  },
+  {
+    "id": "loose_screw",
+    "level": 6,
+    "text": "Buggy bị lỏng ốc vít!",
+    "face": "worried",
+    "stat": "energy",
+    "good": [
+      "wrench",
+      "screw",
+      "toolbox"
+    ],
+    "badHint": "Cần dụng cụ sửa xe."
+  },
+  {
+    "id": "runny_nose",
+    "level": 7,
+    "text": "Buggy bị sổ mũi rồi!",
+    "face": "sick",
+    "stat": "clean",
+    "good": [
+      "tissue",
+      "medicine",
+      "warmtea"
+    ],
+    "badHint": "Cần khăn giấy hoặc thuốc."
+  },
+  {
+    "id": "overexcited",
+    "level": 8,
+    "text": "Buggy vui quá, cần bình tĩnh lại.",
+    "face": "excited",
+    "stat": "happy",
+    "good": [
+      "breath",
+      "story",
+      "lullaby"
+    ],
+    "badHint": "Cần hoạt động nhẹ nhàng."
+  },
+  {
+    "id": "tired",
+    "level": 9,
+    "text": "Buggy chạy mệt rồi!",
+    "face": "tired",
+    "stat": "energy",
+    "good": [
+      "rest",
+      "water",
+      "pillow"
+    ],
+    "badHint": "Cần nghỉ một chút."
+  },
+  {
+    "id": "toilet",
+    "level": 10,
+    "text": "Buggy muốn đi toilet!",
+    "face": "worried",
+    "stat": "clean",
+    "good": [
+      "toilet",
+      "tissue",
+      "soap"
+    ],
+    "badHint": "Đưa Buggy đi toilet nhé."
+  }
+];
+const BUGGY_ITEMS = [
+  {
+    "id": "apple",
+    "name": "Táo",
+    "icon": "🍎",
+    "cat": "food"
+  },
+  {
+    "id": "banana",
+    "name": "Chuối",
+    "icon": "🍌",
+    "cat": "food"
+  },
+  {
+    "id": "candy",
+    "name": "Kẹo",
+    "icon": "🍭",
+    "cat": "food"
+  },
+  {
+    "id": "fish",
+    "name": "Cá",
+    "icon": "🐟",
+    "cat": "food"
+  },
+  {
+    "id": "meat",
+    "name": "Thịt",
+    "icon": "🍖",
+    "cat": "food"
+  },
+  {
+    "id": "honey",
+    "name": "Mật ong",
+    "icon": "🍯",
+    "cat": "food"
+  },
+  {
+    "id": "milk",
+    "name": "Sữa",
+    "icon": "🥛",
+    "cat": "drink"
+  },
+  {
+    "id": "water",
+    "name": "Nước",
+    "icon": "💧",
+    "cat": "drink"
+  },
+  {
+    "id": "juice",
+    "name": "Nước ép",
+    "icon": "🧃",
+    "cat": "drink"
+  },
+  {
+    "id": "warmtea",
+    "name": "Trà ấm",
+    "icon": "🍵",
+    "cat": "care"
+  },
+  {
+    "id": "bath",
+    "name": "Tắm",
+    "icon": "🛁",
+    "cat": "clean"
+  },
+  {
+    "id": "soap",
+    "name": "Xà phòng",
+    "icon": "🧼",
+    "cat": "clean"
+  },
+  {
+    "id": "sponge",
+    "name": "Lau mình",
+    "icon": "🧽",
+    "cat": "clean"
+  },
+  {
+    "id": "wheelwash",
+    "name": "Rửa bánh",
+    "icon": "🚿",
+    "cat": "clean"
+  },
+  {
+    "id": "sleep",
+    "name": "Đi ngủ",
+    "icon": "😴",
+    "cat": "sleep"
+  },
+  {
+    "id": "story",
+    "name": "Đọc truyện",
+    "icon": "📖",
+    "cat": "sleep"
+  },
+  {
+    "id": "lullaby",
+    "name": "Hát ru",
+    "icon": "🎵",
+    "cat": "sleep"
+  },
+  {
+    "id": "pillow",
+    "name": "Gối ôm",
+    "icon": "🧸",
+    "cat": "sleep"
+  },
+  {
+    "id": "blanket",
+    "name": "Chăn ấm",
+    "icon": "🛌",
+    "cat": "sleep"
+  },
+  {
+    "id": "soccer",
+    "name": "Đá bóng",
+    "icon": "⚽",
+    "cat": "play"
+  },
+  {
+    "id": "tennis",
+    "name": "Ném bóng",
+    "icon": "🎾",
+    "cat": "play"
+  },
+  {
+    "id": "dance",
+    "name": "Nhảy múa",
+    "icon": "🎶",
+    "cat": "play"
+  },
+  {
+    "id": "kite",
+    "name": "Thả diều",
+    "icon": "🪁",
+    "cat": "play"
+  },
+  {
+    "id": "firework",
+    "name": "Pháo hoa",
+    "icon": "✨",
+    "cat": "play"
+  },
+  {
+    "id": "hug",
+    "name": "Ôm",
+    "icon": "🤗",
+    "cat": "love"
+  },
+  {
+    "id": "pet",
+    "name": "Vuốt ve",
+    "icon": "💖",
+    "cat": "love"
+  },
+  {
+    "id": "flower",
+    "name": "Tặng hoa",
+    "icon": "🌼",
+    "cat": "love"
+  },
+  {
+    "id": "medicine",
+    "name": "Thuốc",
+    "icon": "💊",
+    "cat": "health"
+  },
+  {
+    "id": "soup",
+    "name": "Súp",
+    "icon": "🍲",
+    "cat": "health"
+  },
+  {
+    "id": "tissue",
+    "name": "Khăn giấy",
+    "icon": "🧻",
+    "cat": "health"
+  },
+  {
+    "id": "wrench",
+    "name": "Cờ lê",
+    "icon": "🔧",
+    "cat": "repair"
+  },
+  {
+    "id": "screw",
+    "name": "Ốc vít",
+    "icon": "🔩",
+    "cat": "repair"
+  },
+  {
+    "id": "toolbox",
+    "name": "Hộp đồ nghề",
+    "icon": "🧰",
+    "cat": "repair"
+  },
+  {
+    "id": "breath",
+    "name": "Thở nhẹ",
+    "icon": "🌬️",
+    "cat": "calm"
+  },
+  {
+    "id": "rest",
+    "name": "Nghỉ chút",
+    "icon": "🛞",
+    "cat": "calm"
+  },
+  {
+    "id": "toilet",
+    "name": "Toilet",
+    "icon": "🚽",
+    "cat": "care"
+  }
+];
+const BUGGY_UPGRADES = [
+  {
+    "name": "Nơ hồng",
+    "icon": "🎀"
+  },
+  {
+    "name": "Mũ sao",
+    "icon": "🌟"
+  },
+  {
+    "name": "Khăn cổ",
+    "icon": "🧣"
+  },
+  {
+    "name": "Vòng hoa",
+    "icon": "🌺"
+  },
+  {
+    "name": "Bánh xe xịn",
+    "icon": "🛞"
+  },
+  {
+    "name": "Sơn cầu vồng",
+    "icon": "🌈"
+  },
+  {
+    "name": "Đèn tim",
+    "icon": "💖"
+  },
+  {
+    "name": "Cánh nhỏ",
+    "icon": "🪽"
+  },
+  {
+    "name": "Tên lửa mini",
+    "icon": "🚀"
+  },
+  {
+    "name": "Bạn mèo máy xanh",
+    "icon": "🤖"
+  }
+];
+const app={menuScreen:document.getElementById('menuScreen'),soundScreen:document.getElementById('soundScreen'),foodScreen:document.getElementById('foodScreen'),buggyScreen:document.getElementById('buggyScreen'),homeBtn:document.getElementById('homeBtn'),scorePill:document.getElementById('scorePill'),score:document.getElementById('score'),soundMessage:document.getElementById('soundMessage'),soundAnimalGrid:document.getElementById('soundAnimalGrid'),soundBtn:document.getElementById('soundBtn'),soundReplayBtn:document.getElementById('soundReplayBtn'),foodMessage:document.getElementById('foodMessage'),foodAnimalGrid:document.getElementById('foodAnimalGrid'),foodToken:document.getElementById('foodToken'),foodIcon:document.getElementById('foodIcon'),foodName:document.getElementById('foodName'),foodHintBtn:document.getElementById('foodHintBtn'),foodReplayBtn:document.getElementById('foodReplayBtn'),foodNextBtn:document.getElementById('foodNextBtn'),buggyMessage:document.getElementById('buggyMessage'),buggyItems:document.getElementById('buggyItems'),buggyCar:document.getElementById('buggyCar'),buggyDrop:document.getElementById('buggyDrop'),buggyStage:document.getElementById('buggyStage'),buggyLevel:document.getElementById('buggyLevel'),buggyEvo:document.getElementById('buggyEvo'),buggyHintBtn:document.getElementById('buggyHintBtn'),buggyReplayBtn:document.getElementById('buggyReplayBtn'),robotFriend:document.getElementById('robotFriend'),acc1:document.getElementById('acc1'),acc2:document.getElementById('acc2'),acc3:document.getElementById('acc3'),acc4:document.getElementById('acc4'),statHunger:document.getElementById('statHunger'),statClean:document.getElementById('statClean'),statHappy:document.getElementById('statHappy'),statEnergy:document.getElementById('statEnergy'),musicBtn1:document.getElementById('musicBtn1'),musicBtn2:document.getElementById('musicBtn2'),musicBtn3:document.getElementById('musicBtn3'),canvas:document.getElementById('fxCanvas'),celebrateBadge:document.getElementById('celebrateBadge'),creditBtn:document.getElementById('creditBtn'),creditsModal:document.getElementById('creditsModal'),creditsList:document.getElementById('creditsList'),closeCredits:document.getElementById('closeCredits')};
+let currentGame='menu',audioCtx=null,particles=[],ctx=app.canvas.getContext('2d'),musicOn=true,musicTimer=null,melodyIndex=0;
+const soundState={score:0,currentAnimals:[],targetAnimal:null,locked:false,promptPlayed:false,roundId:0,currentAudio:null};
+const foodState={score:0,currentOptions:[],targetPair:null,locked:false,selected:false,dragging:false,pointerId:null};
+const buggyState={score:0,level:1,success:0,currentNeed:null,visibleItems:[],selected:false,dragging:false,pointerId:null,hunger:72,clean:72,happy:72,energy:72,finished:false};
+
+function resizeCanvas(){const dpr=Math.max(1,window.devicePixelRatio||1);app.canvas.width=window.innerWidth*dpr;app.canvas.height=window.innerHeight*dpr;app.canvas.style.width=window.innerWidth+'px';app.canvas.style.height=window.innerHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}window.addEventListener('resize',resizeCanvas);resizeCanvas();
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function setScore(n){app.score.textContent=n}
+function setMessage(el,t){el.textContent=t}
+function showScreen(name){currentGame=name;[app.menuScreen,app.soundScreen,app.foodScreen,app.buggyScreen].forEach(s=>s.classList.remove('active'));app.homeBtn.classList.toggle('hidden',name==='menu');app.scorePill.classList.toggle('hidden',name==='menu');if(name==='menu'){app.menuScreen.classList.add('active');stopSoundAudio();setScore(0)}if(name==='sound'){app.soundScreen.classList.add('active');setScore(soundState.score);if(soundState.currentAnimals.length===0)nextSoundRound()}if(name==='food'){app.foodScreen.classList.add('active');setScore(foodState.score);if(foodState.currentOptions.length===0)nextFoodRound()}if(name==='buggy'){app.buggyScreen.classList.add('active');setScore(buggyState.score);if(!buggyState.currentNeed)nextBuggyRound()}}
+function unlockAudio(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(musicOn&&!musicTimer)startMusic()}
+function playTone(freq=440,duration=.18,type='sine',volume=.03,when=0){if(!audioCtx)return;const now=audioCtx.currentTime+when,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.01);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+duration+.03)}
+function speak(text,lang='vi-VN',rate=.95,pitch=1.15,volume=1){return}
+function startMusic(){
+  stopMusic();
+  try{
+    bgAudio=new Audio(commonsFileUrl(REMOTE_SOUND_FILES.bg[0]));
+    bgAudio.loop=true;
+    bgAudio.preload='auto';
+    bgAudio.playsInline=true;
+    bgAudio.volume=.16;
+    bgAudio.play().catch(()=>{});
+  }catch(e){}
+}
+function stopMusic(){if(bgAudio){try{bgAudio.pause();bgAudio.currentTime=0}catch(e){}bgAudio=null}}
+function toggleMusic(){musicOn=!musicOn;[app.musicBtn1,app.musicBtn2,app.musicBtn3].forEach(b=>b.textContent=musicOn?'🎵 Nhạc: Bật':'🔇 Nhạc: Tắt');if(musicOn)startMusic();else stopMusic()}
+function playCorrectSound(){playRemoteSound('correct',3200,.9)}
+function playWrongSound(){playRemoteSound('wrong',2400,.7)}
+function playCrunchYum(){playRemoteSound('eat',3000,.9)}
+function playBuggySound(type){
+  if(type==='wash'){playRemoteSound('wash',3300,.9);return}
+  if(type==='repair'){playRemoteSound('repair',3000,.9);return}
+  if(type==='sleep'){playRemoteSound('sleep',3800,.72);return}
+  if(type==='vroom'){playRemoteSound('vroom',3200,.75);return}
+  if(type==='love'){playRemoteSound('love',2600,.85);return}
+  if(type==='happy'){playRemoteSound('correct',2800,.85);return}
+  if(type==='drink'){playRemoteSound('drink',2800,.85);return}
+  playRemoteSound('correct',2800,.85)
+}
+
+function toCodePoints(emoji){const cps=[];for(const symbol of[...emoji]){const cp=symbol.codePointAt(0).toString(16);if(cp!=='fe0f')cps.push(cp)}return cps.join('-')}
+function emojiImgUrl(emoji){return 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/'+toCodePoints(emoji)+'.svg'}
+function svgData(svg){return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg)}
+function customAnimalImage(name){
+  if(name==='Ngỗng'){
+    return svgData(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+      <rect width="120" height="120" rx="24" fill="#fffaf5"/>
+      <ellipse cx="58" cy="72" rx="28" ry="24" fill="#ffffff" stroke="#111" stroke-width="5"/>
+      <path d="M48 57 C46 39,54 25,70 18 C82 14,92 23,86 34 C82 42,74 45,68 52" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="72" cy="31" r="3.8" fill="#111"/>
+      <path d="M83 31 L102 25 L102 39 Z" fill="#f7a623" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M36 80 Q48 73 58 77" fill="none" stroke="#d9d9d9" stroke-width="4" stroke-linecap="round"/>
+      <path d="M52 95 L48 108 M65 95 L61 108" stroke="#f7931e" stroke-width="5" stroke-linecap="round"/>
+      <path d="M67 58 Q82 62 86 74" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+    </svg>`);
+  }
+  if(name==='Lừa'){
+    return svgData(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+      <rect width="120" height="120" rx="24" fill="#fffaf5"/>
+      <path d="M35 22 L45 4 L58 28 Z" fill="#9f8f83" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M85 22 L75 4 L62 28 Z" fill="#9f8f83" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+      <ellipse cx="60" cy="60" rx="34" ry="30" fill="#9f8f83" stroke="#111" stroke-width="5"/>
+      <ellipse cx="60" cy="77" rx="22" ry="15" fill="#efe4d7" stroke="#111" stroke-width="5"/>
+      <circle cx="47" cy="56" r="4.2" fill="#111"/>
+      <circle cx="73" cy="56" r="4.2" fill="#111"/>
+      <path d="M54 80 Q60 85 66 80" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+      <path d="M44 42 Q60 30 76 42" fill="none" stroke="#7f7067" stroke-width="5" stroke-linecap="round"/>
+      <path d="M31 63 Q23 56 25 45" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+      <path d="M89 63 Q97 56 95 45" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+    </svg>`);
+  }
+  return null;
+}
+function iconHtml(icon,name){
+  const custom=customAnimalImage(name);
+  const url=custom||emojiImgUrl(icon);
+  return `<img class="emoji-img" src="${url}" alt="${name}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><div class="emoji-fallback" style="display:none">${icon}</div>`
+}
+
+function renderCredits(){app.creditsList.innerHTML='';SOUND_ANIMALS.forEach(a=>{const li=document.createElement('li');li.innerHTML=`<b>${a.name}</b>: <a target="_blank" rel="noopener" href="${a.creditUrl}">${a.sourceTitle}</a>`;app.creditsList.appendChild(li)})}
+/* GAME 1 */
+function renderSoundAnimals(){app.soundAnimalGrid.innerHTML='';soundState.currentAnimals.forEach(a=>{const btn=document.createElement('button');btn.className='animal-card';btn.innerHTML=`<div class="hint-face">😅</div><div class="emoji">${iconHtml(a.icon,a.name)}</div><div class="label">${a.name}</div>`;btn.addEventListener('click',()=>onSoundAnimalClick(btn,a));app.soundAnimalGrid.appendChild(btn)})}
+function stopSoundAudio(){if(soundState.currentAudio){try{soundState.currentAudio.pause();soundState.currentAudio.currentTime=0}catch(e){}}}
+function nextSoundRound(){soundState.roundId++;soundState.locked=false;soundState.promptPlayed=false;stopSoundAudio();soundState.currentAnimals=shuffle(SOUND_ANIMALS).slice(0,4);soundState.targetAnimal=soundState.currentAnimals[Math.floor(Math.random()*soundState.currentAnimals.length)];renderSoundAnimals();app.soundBtn.classList.add('pulse');setMessage(app.soundMessage,'Bấm “Nghe âm thanh” nào! 🔊')}
+function createAnimalAudio(animal){const audio=new Audio();audio.preload='auto';audio.playsInline=true;audio.volume=1;audio._idx=0;audio.src=animal.sources[0];return audio}
+function loadAnimalAudio(animal,timeoutMs=5000){return new Promise(resolve=>{let audio=animal._audio||createAnimalAudio(animal);animal._audio=audio;let done=false,timer=null;const cleanup=()=>{audio.oncanplaythrough=null;audio.onerror=null;if(timer)clearTimeout(timer)};const finish=v=>{if(!done){done=true;cleanup();resolve(v)}};const tryNext=()=>{const idx=audio._idx||0;if(idx+1<animal.sources.length){audio._idx=idx+1;audio.src=animal.sources[audio._idx];try{audio.load()}catch(e){finish(null);return}timer=setTimeout(()=>finish(null),timeoutMs)}else finish(null)};audio.oncanplaythrough=()=>finish(audio);audio.onerror=()=>{cleanup();tryNext()};if(audio.readyState>=2){finish(audio);return}try{audio.load()}catch(e){tryNext();return}timer=setTimeout(()=>finish(null),timeoutMs)})}
+
+async function playAnimalCue(animal){
+  stopSoundAudio();
+  const audio=await loadAnimalAudio(animal);
+  if(!audio){
+    setMessage(app.soundMessage,'Âm thanh thật chưa tải được, bấm lại hoặc đổi vòng nhé 🔁');
+    return false;
+  }
+  soundState.currentAudio=audio;
+  try{
+    audio.pause();
+    audio.currentTime=0;
+    audio.volume=1;
+    await audio.play();
+    setTimeout(()=>{if(soundState.currentAudio===audio){try{audio.pause();audio.currentTime=0}catch(e){}}},3600);
+    return true;
+  }catch(e){
+    setMessage(app.soundMessage,'Trình duyệt đang chặn âm thanh thật. Chạm lại nút nghe nhé 🔊');
+    return false;
+  }
+}
+async function choosePlayableSoundTarget(){const candidates=shuffle(soundState.currentAnimals);if(soundState.targetAnimal)candidates.unshift(soundState.targetAnimal);const seen=new Set();for(const a of candidates){if(seen.has(a.id))continue;seen.add(a.id);const ok=await playAnimalCue(a);if(ok){soundState.targetAnimal=a;return true}}return false}
+async function playSoundPrompt(){if(soundState.locked)return;unlockAudio();soundState.promptPlayed=true;app.soundBtn.classList.remove('pulse');setMessage(app.soundMessage,'Con vật nào vừa kêu vậy? 👂');const ok=await choosePlayableSoundTarget();if(!ok){setMessage(app.soundMessage,'Âm thanh chưa tải được, đang đổi vòng mới...');setTimeout(nextSoundRound,900)}}
+function onSoundAnimalClick(card,animal){if(soundState.locked)return;unlockAudio();if(!soundState.promptPlayed){playSoundPrompt();return}if(animal.id===soundState.targetAnimal.id){soundState.locked=true;stopSoundAudio();card.classList.add('correct');setMessage(app.soundMessage,'Đúng rồi! Sunny giỏi quá! 🎉');playCorrectSound();burstParticles(card,['#ff88c2','#ffd94d','#8de3ff','#bca2ff','#7ce6a5'],48);soundState.score++;setScore(soundState.score);if(soundState.score%5===0)celebrateFive('🎉 Sunny nghe giỏi quá! 🎉');const r=soundState.roundId;setTimeout(()=>{if(r===soundState.roundId)nextSoundRound()},2100)}else{card.classList.add('wrong','show-emoji');setMessage(app.soundMessage,'Chưa đúng đâu, thử lại nhé 😅');playWrongSound();setTimeout(()=>card.classList.remove('wrong','show-emoji'),520)}}
+function resetSoundGame(){soundState.score=0;setScore(0);nextSoundRound()}
+/* GAME 2 */
+function renderFoodRound(){app.foodIcon.textContent=foodState.targetPair.foodIcon;app.foodName.textContent=foodState.targetPair.foodName;app.foodToken.classList.remove('selected','dragging');app.foodToken.style.left='';app.foodToken.style.top='';app.foodToken.style.transform='';app.foodAnimalGrid.innerHTML='';foodState.currentOptions.forEach(p=>{const btn=document.createElement('button');btn.className='animal-card food-animal-card';btn.dataset.id=p.id;btn.innerHTML=`<div class="hint-face">😢</div><div class="emoji">${iconHtml(p.animalIcon,p.animalName)}</div><div class="label">${p.animalName}</div>`;btn.addEventListener('click',()=>onFoodAnimalTap(btn,p));app.foodAnimalGrid.appendChild(btn)})}
+function nextFoodRound(){foodState.roundId++;foodState.locked=false;foodState.selected=false;foodState.dragging=false;if(app.foodNextBtn)app.foodNextBtn.classList.add('hidden');foodState.targetPair=FOOD_PAIRS[Math.floor(Math.random()*FOOD_PAIRS.length)];const distractors=shuffle(FOOD_PAIRS.filter(p=>p.id!==foodState.targetPair.id&&p.foodKey!==foodState.targetPair.foodKey)).slice(0,3);foodState.currentOptions=shuffle([foodState.targetPair,...distractors]);renderFoodRound();setMessage(app.foodMessage,'Kéo món ăn vào đúng bạn thú nhé 🍽️')}
+function resetFoodGame(){foodState.score=0;setScore(0);if(app.foodNextBtn)app.foodNextBtn.classList.add('hidden');nextFoodRound()}
+function playFoodHint(){setMessage(app.foodMessage,`Bạn nào ăn ${foodState.targetPair.foodName}?`);playRemoteSound('hint',2200,.75)}
+function onFoodAnimalTap(card,pair){if(foodState.locked)return;unlockAudio();if(!foodState.selected){foodState.selected=true;app.foodToken.classList.add('selected');setMessage(app.foodMessage,'Giờ chạm vào bạn thú ăn món này nhé 👆');return}checkFoodAnswer(card,pair)}
+function checkFoodAnswer(card,pair){if(foodState.locked)return;if(pair.id===foodState.targetPair.id){foodState.locked=true;app.foodToken.classList.remove('selected','dragging');card.classList.add('eat-happy');setMessage(app.foodMessage,'Đúng rồi! Ăn ngon quá! 💖');playCrunchYum();burstParticles(card,['#ff88c2','#ffd94d','#8de3ff','#bca2ff','#7ce6a5'],58);foodState.score++;setScore(foodState.score);if(foodState.score%5===0)celebrateFive('🍬 Sunny cho ăn giỏi quá! 🍬');if(app.foodNextBtn)app.foodNextBtn.classList.remove('hidden');const r=foodState.roundId;setTimeout(()=>{try{if(r===foodState.roundId)nextFoodRound()}catch(e){if(app.foodNextBtn)app.foodNextBtn.classList.remove('hidden')}},1500)}else{foodState.selected=false;app.foodToken.classList.remove('selected');card.classList.add('wrong','show-emoji');setMessage(app.foodMessage,'Bạn này không ăn món đó, thử lại nha 😅');playWrongSound();setTimeout(()=>card.classList.remove('wrong','show-emoji'),600)}}
+function cardFromPoint(x,y,selector){const cards=[...document.querySelectorAll(selector)];return cards.find(c=>{const r=c.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})}
+function pairByCard(card){return foodState.currentOptions.find(p=>p.id===card?.dataset?.id)}
+function resetFoodDrag(){app.foodToken.classList.remove('dragging');app.foodToken.style.left='';app.foodToken.style.top='';app.foodToken.style.transform='';document.querySelectorAll('#foodAnimalGrid .animal-card').forEach(c=>c.classList.remove('drop-glow'))}
+function startFoodDrag(e){if(currentGame!=='food'||foodState.locked)return;unlockAudio();foodState.selected=true;app.foodToken.classList.add('selected');foodState.dragging=true;foodState.pointerId=e.pointerId;app.foodToken.setPointerCapture?.(e.pointerId);app.foodToken.classList.add('dragging');moveFoodDrag(e)}
+function moveFoodDrag(e){if(!foodState.dragging||foodState.pointerId!==e.pointerId)return;app.foodToken.style.left=e.clientX+'px';app.foodToken.style.top=e.clientY+'px';document.querySelectorAll('#foodAnimalGrid .animal-card').forEach(c=>c.classList.remove('drop-glow'));const card=cardFromPoint(e.clientX,e.clientY,'#foodAnimalGrid .animal-card');if(card)card.classList.add('drop-glow')}
+function endFoodDrag(e){if(!foodState.dragging||foodState.pointerId!==e.pointerId)return;const card=cardFromPoint(e.clientX,e.clientY,'#foodAnimalGrid .animal-card');resetFoodDrag();foodState.dragging=false;foodState.pointerId=null;if(card){checkFoodAnswer(card,pairByCard(card))}else setMessage(app.foodMessage,'Thử kéo món ăn vào bạn thú nhé 🍽️')}
+/* GAME 3 */
+function updateBuggyStats(){app.statHunger.style.width=buggyState.hunger+'%';app.statClean.style.width=buggyState.clean+'%';app.statHappy.style.width=buggyState.happy+'%';app.statEnergy.style.width=buggyState.energy+'%';app.buggyLevel.textContent=buggyState.level;const up=BUGGY_UPGRADES[Math.min(buggyState.level-1,BUGGY_UPGRADES.length-1)];app.buggyEvo.textContent=`${up.icon} ${up.name}`}
+function availableNeeds(){return BUGGY_NEEDS.filter(n=>n.level<=buggyState.level)}
+function itemById(id){return BUGGY_ITEMS.find(i=>i.id===id)}
+function pickBuggyItems(need){const good=shuffle(need.good.map(itemById).filter(Boolean)).slice(0,2+Math.min(2,Math.floor(buggyState.level/4)));const bad=shuffle(BUGGY_ITEMS.filter(i=>!need.good.includes(i.id))).slice(0,6-good.length);return shuffle([...good,...bad])}
+function setBuggyFace(face){app.buggyCar.className='buggy '+face}
+function renderBuggyItems(){app.buggyItems.innerHTML='';buggyState.visibleItems.forEach(item=>{const btn=document.createElement('button');btn.className='care-item';btn.dataset.id=item.id;btn.innerHTML=`<div class="token-icon">${item.icon}</div><div class="token-name">${item.name}</div>`;btn.addEventListener('click',()=>onBuggyItemTap(btn,item));btn.addEventListener('pointerdown',startCareDrag);app.buggyItems.appendChild(btn)})}
+function updateAccessories(){const icons=BUGGY_UPGRADES.slice(0,buggyState.level).map(u=>u.icon);app.acc1.textContent=icons[0]||'🎀';app.acc2.textContent=icons[1]||'';app.acc3.textContent=icons[3]||'';app.acc4.textContent=icons[7]||'';app.robotFriend.classList.toggle('show',buggyState.level>=10)}
+function nextBuggyRound(){if(buggyState.finished)return;buggyState.currentNeed=shuffle(availableNeeds())[0];buggyState.visibleItems=pickBuggyItems(buggyState.currentNeed);buggyState.selected=false;setBuggyFace(buggyState.currentNeed.face);updateBuggyStats();updateAccessories();renderBuggyItems();setMessage(app.buggyMessage,buggyState.currentNeed.text)}
+function resetBuggyGame(){buggyState.score=0;buggyState.level=1;buggyState.success=0;buggyState.hunger=72;buggyState.clean=72;buggyState.happy=72;buggyState.energy=72;buggyState.finished=false;setScore(0);nextBuggyRound()}
+function playBuggyHint(){setMessage(app.buggyMessage,buggyState.currentNeed.text);playRemoteSound('hint',2200,.75)}
+function onBuggyItemTap(btn,item){if(currentGame!=='buggy'||buggyState.finished)return;unlockAudio();if(!buggyState.selected){buggyState.selected=item.id;document.querySelectorAll('.care-item').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');setMessage(app.buggyMessage,'Giờ chạm vào bé Buggy nhé 👆');return}checkBuggyCare(item,btn)}
+function statBoost(stat){buggyState[stat]=Math.min(100,buggyState[stat]+24);['hunger','clean','happy','energy'].forEach(s=>{if(s!==stat)buggyState[s]=Math.max(42,buggyState[s]-3)})}
+function checkBuggyCare(item,btn){if(!buggyState.currentNeed)return;const ok=buggyState.currentNeed.good.includes(item.id);document.querySelectorAll('.care-item').forEach(b=>b.classList.remove('selected'));buggyState.selected=false;if(ok){statBoost(buggyState.currentNeed.stat);buggyState.score++;buggyState.success++;setScore(buggyState.score);setBuggyFace(item.cat==='sleep'?'sleepy':item.cat==='play'?'excited':item.cat==='love'?'love':'');app.buggyCar.classList.add('correct');setMessage(app.buggyMessage,`Đúng rồi! Buggy thích ${item.name}! 💖`);playBuggySound(item.cat==='clean'?'wash':item.cat==='drink'?'drink':item.cat==='repair'?'repair':item.cat==='sleep'?'sleep':item.cat==='play'?'vroom':item.cat==='love'?'love':'happy');burstParticles(app.buggyDrop,['#ff88c2','#ffd94d','#8de3ff','#bca2ff','#7ce6a5'],70);updateBuggyStats();if(buggyState.success%3===0)levelUpBuggy();if(buggyState.level>=10&&buggyState.success>=30){finishBuggyStory();return}setTimeout(()=>{app.buggyCar.classList.remove('correct');nextBuggyRound()},1800)}else{btn?.classList.add('wrong');setBuggyFace('worried');setMessage(app.buggyMessage,buggyState.currentNeed.badHint+' Thử lại nha 😅');playWrongSound();setTimeout(()=>{btn?.classList.remove('wrong');setBuggyFace(buggyState.currentNeed.face)},650)}}
+function levelUpBuggy(){if(buggyState.level<10){buggyState.level++;const up=BUGGY_UPGRADES[buggyState.level-1];celebrateFive(`${up.icon} Buggy lên cấp ${buggyState.level}!`);updateAccessories();updateBuggyStats()}else{celebrateFive('🌈 Buggy cấp 10 rồi!')}}
+function finishBuggyStory(){buggyState.finished=true;setBuggyFace('excited');updateAccessories();celebrateFive('🚀 Buggy gặp bạn mèo máy xanh!');setMessage(app.buggyMessage,'Buggy đi tới tương lai thế kỷ 21 và tạm biệt Sunny 💖');playRemoteSound('celebrate',4500,.85);bubbleRain(4500)}
+function careCardFromPoint(x,y){const r=app.buggyDrop.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom?app.buggyDrop:null}
+function resetCareDrag(el){if(el){el.classList.remove('dragging');el.style.left='';el.style.top='';el.style.transform=''}app.buggyStage.classList.remove('drop-glow')}
+function startCareDrag(e){if(currentGame!=='buggy'||buggyState.finished)return;unlockAudio();const el=e.currentTarget;buggyState.dragging=el;buggyState.pointerId=e.pointerId;el.setPointerCapture?.(e.pointerId);el.classList.add('dragging');moveCareDrag(e)}
+function moveCareDrag(e){if(!buggyState.dragging||buggyState.pointerId!==e.pointerId)return;buggyState.dragging.style.left=e.clientX+'px';buggyState.dragging.style.top=e.clientY+'px';app.buggyStage.classList.toggle('drop-glow',!!careCardFromPoint(e.clientX,e.clientY))}
+function endCareDrag(e){if(!buggyState.dragging||buggyState.pointerId!==e.pointerId)return;const el=buggyState.dragging;const item=itemById(el.dataset.id);const dropped=careCardFromPoint(e.clientX,e.clientY);resetCareDrag(el);buggyState.dragging=false;buggyState.pointerId=null;if(dropped)checkBuggyCare(item,el);else setMessage(app.buggyMessage,'Kéo vật phẩm vào bé Buggy nhé 🚗')}
+/* PARTICLES */
+function getCenter(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
+function burstParticles(el,colors,count=30){const pos=getCenter(el);for(let i=0;i<count;i++){const angle=Math.random()*Math.PI*2,speed=1.5+Math.random()*4;particles.push({x:pos.x,y:pos.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-1.8,gravity:.08+Math.random()*.04,life:60+Math.random()*25,size:4+Math.random()*8,color:colors[Math.floor(Math.random()*colors.length)],type:Math.random()>.45?'heart':'confetti',alpha:1,rotate:Math.random()*Math.PI})}}
+function bubbleRain(duration=2600){const colors=['#ff93c8','#ffd34d','#89ddff','#b5a6ff','#9ff2b8'],start=performance.now();function spawn(){const now=performance.now();if(now-start>duration)return;for(let i=0;i<8;i++){particles.push({x:Math.random()*window.innerWidth,y:window.innerHeight+20+Math.random()*40,vx:-.6+Math.random()*1.2,vy:-(1.6+Math.random()*2.2),gravity:-.01,life:110+Math.random()*50,size:10+Math.random()*18,color:colors[Math.floor(Math.random()*colors.length)],type:Math.random()>.5?'bubble':'candy',alpha:.95,rotate:Math.random()*Math.PI})}requestAnimationFrame(spawn)}spawn()}
+function drawParticles(){ctx.clearRect(0,0,window.innerWidth,window.innerHeight);particles=particles.filter(p=>p.life>0&&p.alpha>.02);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=p.gravity;p.life-=1;p.alpha*=.985;ctx.save();ctx.globalAlpha=p.alpha;if(p.type==='bubble'){ctx.beginPath();ctx.fillStyle=p.color;ctx.arc(p.x,p.y,p.size/2,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.fillStyle='rgba(255,255,255,.55)';ctx.arc(p.x-p.size*.12,p.y-p.size*.12,p.size*.12,0,Math.PI*2);ctx.fill()}else if(p.type==='candy'){ctx.translate(p.x,p.y);ctx.rotate(p.rotate+=.06);ctx.fillStyle=p.color;ctx.fillRect(-p.size/2,-p.size/3,p.size,p.size*.66);ctx.beginPath();ctx.moveTo(-p.size/2,0);ctx.lineTo(-p.size*.9,-p.size*.28);ctx.lineTo(-p.size*.9,p.size*.28);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(p.size/2,0);ctx.lineTo(p.size*.9,-p.size*.28);ctx.lineTo(p.size*.9,p.size*.28);ctx.closePath();ctx.fill()}else if(p.type==='heart'){ctx.font=`${p.size+10}px serif`;ctx.fillText(Math.random()>.5?'💖':'⭐',p.x,p.y)}else{ctx.translate(p.x,p.y);ctx.rotate(p.rotate+=.08);ctx.fillStyle=p.color;ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.6)}ctx.restore()}requestAnimationFrame(drawParticles)}
+function celebrateFive(text){app.celebrateBadge.textContent=text;app.celebrateBadge.style.display='block';bubbleRain(2800);playRemoteSound('celebrate',4200,.85);setTimeout(()=>{app.celebrateBadge.style.display='none'},2600)}
+
+window.safeOpenGame = function(game){
+  try{
+    currentGame = game;
+    showScreen(game);
+    if(game==='sound' && (!soundState.currentAnimals || soundState.currentAnimals.length===0)) resetSoundGame();
+    if(game==='food' && (!foodState.currentOptions || foodState.currentOptions.length===0)) resetFoodGame();
+    if(game==='buggy' && !buggyState.currentNeed) resetBuggyGame();
+  }catch(e){
+    console.error('safeOpenGame error:', e);
+    const screens = {
+      sound: document.getElementById('soundScreen'),
+      food: document.getElementById('foodScreen'),
+      buggy: document.getElementById('buggyScreen'),
+      menu: document.getElementById('menuScreen')
+    };
+    Object.values(screens).forEach(s=>{ if(s) s.classList.add('hidden'); });
+    if(screens[game]) screens[game].classList.remove('hidden');
+  }
+};
+
+document.querySelectorAll('.choice-btn').forEach(btn=>btn.addEventListener('click',()=>{safeOpenGame(btn.dataset.game)}));app.homeBtn.addEventListener('click',()=>showScreen('menu'));app.soundBtn.addEventListener('click',()=>{unlockAudio();playSoundPrompt()});app.soundReplayBtn.addEventListener('click',()=>{unlockAudio();resetSoundGame()});app.foodHintBtn.addEventListener('click',()=>{unlockAudio();playFoodHint()});app.foodReplayBtn.addEventListener('click',()=>{unlockAudio();resetFoodGame()});if(app.foodNextBtn)app.foodNextBtn.addEventListener('click',()=>{unlockAudio();nextFoodRound()});app.musicBtn1.addEventListener('click',toggleMusic);app.musicBtn2.addEventListener('click',toggleMusic);app.musicBtn3.addEventListener('click',toggleMusic);app.foodToken.addEventListener('pointerdown',startFoodDrag);window.addEventListener('pointermove',e=>{moveFoodDrag(e);moveCareDrag(e)});window.addEventListener('pointerup',e=>{endFoodDrag(e);endCareDrag(e)});app.foodToken.addEventListener('click',()=>{if(currentGame==='food'&&!foodState.locked&&!foodState.dragging){foodState.selected=!foodState.selected;app.foodToken.classList.toggle('selected',foodState.selected);setMessage(app.foodMessage,foodState.selected?'Chạm vào bạn thú ăn món này nhé 👆':'Kéo món ăn vào đúng bạn thú nhé 🍽️')}});app.buggyDrop.addEventListener('click',()=>{if(currentGame==='buggy'&&buggyState.selected){const item=itemById(buggyState.selected);checkBuggyCare(item,document.querySelector(`.care-item[data-id="${buggyState.selected}"]`))}});app.buggyHintBtn.addEventListener('click',()=>{unlockAudio();playBuggyHint()});app.buggyReplayBtn.addEventListener('click',()=>{unlockAudio();resetBuggyGame()});app.creditBtn.addEventListener('click',()=>{app.creditsModal.style.display='flex'});app.closeCredits.addEventListener('click',()=>{app.creditsModal.style.display='none'});app.creditsModal.addEventListener('click',e=>{if(e.target===app.creditsModal)app.creditsModal.style.display='none'});
+renderCredits();drawParticles();
+</script>
+
+
+
+</body>
+</html>
